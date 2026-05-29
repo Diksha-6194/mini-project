@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FinFlow - A modern, responsive personal finance tracker with glassmorphism design, real-time category summaries, and interactive charts. Take control of your budget.">
+    <title>FinFlow | Personal Finance Tracker</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h1>FinFlow</h1>
+            </div>
+            
+            <div class="header-right">
+                <span id="current-date" class="current-date">Friday, May 29, 2026</span>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark/light theme">
+                    <i class="fa-solid fa-sun icon-light"></i>
+                    <i class="fa-solid fa-moon icon-dark"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD CONTAINER -->
+        <main class="dashboard-grid">
+            
+            <!-- TOP METRICS GRID -->
+            <section class="metrics-container" aria-label="Financial Summary Cards">
+                <!-- Balance Card -->
+                <div class="metric-card balance-card">
+                    <div class="card-bg-glow"></div>
+                    <div class="metric-info">
+                        <span class="metric-label">Current Balance</span>
+                        <h2 id="balance-amount" class="metric-value">$0.00</h2>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+
+                <!-- Income Card -->
+                <div class="metric-card income-card">
+                    <div class="card-bg-glow"></div>
+                    <div class="metric-info">
+                        <span class="metric-label">Total Income</span>
+                        <h2 id="income-amount" class="metric-value">$0.00</h2>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-circle-arrow-up"></i>
+                    </div>
+                </div>
+
+                <!-- Expense Card -->
+                <div class="metric-card expense-card">
+                    <div class="card-bg-glow"></div>
+                    <div class="metric-info">
+                        <span class="metric-label">Total Expenses</span>
+                        <h2 id="expense-amount" class="metric-value">$0.00</h2>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-circle-arrow-down"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAIN WORKSPACE SECTION -->
+            <div class="main-workspace">
+                
+                <!-- LEFT COLUMN: input and summary details -->
+                <div class="workspace-column left-column">
+                    
+                    <!-- ADD TRANSACTION FORM -->
+                    <section class="card form-card" aria-labelledby="add-transaction-title">
+                        <h3 id="add-transaction-title" class="card-title">Add Transaction</h3>
+                        
+                        <!-- Form Type Toggle -->
+                        <div class="transaction-type-toggle">
+                            <button id="type-expense-btn" class="toggle-btn active" type="button" onclick="setTransactionType('expense')">
+                                <i class="fa-solid fa-minus-circle"></i> Expense
+                            </button>
+                            <button id="type-income-btn" class="toggle-btn" type="button" onclick="setTransactionType('income')">
+                                <i class="fa-solid fa-plus-circle"></i> Income
+                            </button>
+                        </div>
+                        
+                        <form id="transaction-form" autocomplete="off" onsubmit="handleFormSubmit(event)">
+                            <div class="form-group">
+                                <label for="desc-input">Description</label>
+                                <div class="input-container">
+                                    <i class="fa-solid fa-pen-nib input-icon"></i>
+                                    <input type="text" id="desc-input" required placeholder="e.g. Target Groceries, Monthly Salary" maxlength="40">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="amount-input">Amount ($)</label>
+                                    <div class="input-container">
+                                        <i class="fa-solid fa-dollar-sign input-icon"></i>
+                                        <input type="number" id="amount-input" required step="0.01" min="0.01" placeholder="0.00">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="date-input">Date</label>
+                                    <div class="input-container">
+                                        <i class="fa-solid fa-calendar input-icon"></i>
+                                        <input type="date" id="date-input" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="category-input">Category</label>
+                                <div class="input-container">
+                                    <i class="fa-solid fa-tags input-icon"></i>
+                                    <select id="category-input" required>
+                                        <!-- Categories will be populated dynamically by JS -->
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" id="submit-btn" class="submit-btn">
+                                <span>Add Transaction</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </section>
+                    
+                    <!-- ANALYTICS CARD -->
+                    <section class="card analytics-card" aria-labelledby="analytics-title">
+                        <h3 id="analytics-title" class="card-title">Monthly Summary</h3>
+                        
+                        <!-- Expense Ratio Progress Bar -->
+                        <div class="ratio-progress-container">
+                            <div class="ratio-header">
+                                <span>Expense-to-Income Ratio</span>
+                                <span id="ratio-percentage">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div id="ratio-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                            </div>
+                            <span id="ratio-status-text" class="ratio-status-text">Great status! Ready to track.</span>
+                        </div>
+
+                        <!-- Chart Section -->
+                        <div class="chart-container">
+                            <canvas id="category-chart" width="400" height="400"></canvas>
+                            <div id="chart-empty-state" class="chart-empty-state">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                <p>Add expense data to visualize category breakdowns.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- RIGHT COLUMN: transaction logs and search -->
+                <div class="workspace-column right-column">
+                    
+                    <!-- HISTORY LOG CARD -->
+                    <section class="card history-card" aria-labelledby="history-title">
+                        <div class="history-card-header">
+                            <h3 id="history-title" class="card-title">Transaction History</h3>
+                            <span id="transaction-count" class="transaction-badge">0 items</span>
+                        </div>
+                        
+                        <!-- Filters Dashboard -->
+                        <div class="filters-container">
+                            <!-- Search -->
+                            <div class="filter-group search-group">
+                                <div class="input-container">
+                                    <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                                    <input type="text" id="search-filter" placeholder="Search description..." oninput="triggerFilters()">
+                                </div>
+                            </div>
+                            
+                            <div class="filters-grid">
+                                <!-- Type Filter -->
+                                <div class="filter-group">
+                                    <select id="type-filter" onchange="triggerFilters()">
+                                        <option value="all">All Types</option>
+                                        <option value="income">Income Only</option>
+                                        <option value="expense">Expenses Only</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Category Filter -->
+                                <div class="filter-group">
+                                    <select id="category-filter" onchange="triggerFilters()">
+                                        <option value="all">All Categories</option>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+
+                                <!-- Month Filter -->
+                                <div class="filter-group">
+                                    <select id="month-filter" onchange="triggerFilters()">
+                                        <option value="all">All Months</option>
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Transaction List Container -->
+                        <div class="list-wrapper">
+                            <ul id="transaction-list" class="transaction-list">
+                                <!-- Dynamic Items Go Here -->
+                            </ul>
+                            
+                            <!-- Transactions Empty State -->
+                            <div id="list-empty-state" class="list-empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+                                <h4>No Transactions Found</h4>
+                                <p>Get started by recording your incomes and expenses on the left side.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <p>&copy; 2026 FinFlow. Designed for ultimate financial mastery.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>
